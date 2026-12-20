@@ -60,6 +60,22 @@ async fn oversized_body_is_413() {
 }
 
 #[tokio::test]
+async fn unauthenticated_oversized_body_is_401_not_413() {
+    // token configured, 2 MB body, no auth header: rejected before the body is read
+    let big = vec![b'x'; 2 * 1024 * 1024];
+    let req = axum::http::Request::builder()
+        .method("POST")
+        .uri("/v1/audio/transcriptions")
+        .header(header::CONTENT_TYPE, "multipart/form-data; boundary=x")
+        .body(Body::from(big))
+        .unwrap();
+    let r = app(Some("s3cret")).oneshot(req).await.unwrap();
+    assert_eq!(r.status(), StatusCode::UNAUTHORIZED);
+    let b = axum::body::to_bytes(r.into_body(), usize::MAX).await.unwrap();
+    assert!(b.starts_with(br#"{"error"#), "{:?}", String::from_utf8_lossy(&b));
+}
+
+#[tokio::test]
 async fn two_jobs_queue_not_deadlock() {
     let a = app(None);
     let req = |n: usize| {

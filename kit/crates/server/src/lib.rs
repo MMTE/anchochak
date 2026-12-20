@@ -71,11 +71,17 @@ async fn transcribe(
         .get(header::CONTENT_TYPE)
         .cloned()
         .unwrap_or_else(|| header::HeaderValue::from_static(""));
-    let auth_header = request
-        .headers()
-        .get(header::AUTHORIZATION)
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_string);
+    // Authenticate BEFORE reading the body: unauthenticated oversized requests get 401, not 413
+    if let Some(t) = &s.auth {
+        let ok = request
+            .headers()
+            .get(header::AUTHORIZATION)
+            .and_then(|v| v.to_str().ok())
+            == Some(&format!("Bearer {t}"));
+        if !ok {
+            return err(StatusCode::UNAUTHORIZED, "missing or invalid bearer token");
+        }
+    }
     let body = match axum::body::to_bytes(request.into_body(), s.limit).await {
         Ok(b) => b,
         Err(_) => return err(StatusCode::PAYLOAD_TOO_LARGE, "request body exceeds the size limit"),
@@ -90,18 +96,14 @@ async fn transcribe(
         Ok(m) => m,
         Err(e) => return err(e.status(), &e.body_text()),
     };
-    if let Some(t) = &s.auth
-        && auth_header.as_deref() != Some(&format!("Bearer {t}"))
-    {
-        return err(StatusCode::UNAUTHORIZED, "missing or invalid bearer token");
-    }
     let mut audio: Option<Vec<u8>> = None;
     let mut model = s.default_model.clone();
     while let Ok(Some(field)) = multipart.next_field().await {
         match field.name().unwrap_or("") {
-            "file" => {
-                audio = Some(field.bytes().await.map_err(|e| e.to_string()).map(|b| b.to_vec()).unwrap_or_default())
-            }
+            "file" => match field.bytes().await {
+                Ok(b) => audio = Some(b.to_vec()),
+                Err(e) => return err(StatusCode::BAD_REQUEST, &format!("reading file field: {e}")),
+            },
             "model" => {
                 if let Ok(v) = field.text().await {
                     model = v;
