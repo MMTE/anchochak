@@ -44,4 +44,4 @@ jobs:
           if [ "${{ matrix.ext }}" = tar.gz ]; then tar czf "anchoochak-${{ matrix.name }}.tar.gz" -C pkg .; else 7z a "anchoochak-${{ matrix.name }}.zip" ./pkg/*; fi
       - uses: softprops/action-gh-release@v2
         with:
-          files: kit/target/release/anchoochak-${{ matrix.name }}.${{ matrix.ext }}
+          files: anchoochak-${{ matrix.name }}.${{ matrix.ext }}
