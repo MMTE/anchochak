@@ -34,8 +34,11 @@ version = "0.1.0"
 dependencies = [
  "anchoochak-kit",
  "axum",
+ "clap",
  "serde_json",
+ "tinyasr",
  "tokio",
+ "tower",
 ]
 
 [[package]]
