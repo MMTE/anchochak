@@ -1,5 +1,7 @@
 # Anchoochak (عنچوچک)
 
+[![CI](https://github.com/MMTE/anchochak/actions/workflows/release.yml/badge.svg)](https://github.com/MMTE/anchochak/actions/workflows/release.yml)
+
 Offline speech-to-text around [tinyasr](https://github.com/dkaraush/tinyasr) — a CLI, an OpenAI-compatible HTTP server, and prebuilt binaries. No cloud, no accounts: audio never leaves your machine.
 
 ## خلاصه (فارسی)
