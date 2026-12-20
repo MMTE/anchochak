@@ -1,0 +1,69 @@
+# Building Anchoochak
+
+You need the Rust toolchain for all platforms. ffmpeg is optional: without it, only PCM16-LE 16 kHz mono WAV input is supported.
+
+All builds produce two binaries in `kit/target/release/`: `anchoochak` (CLI) and `anchoochak-server`.
+
+## Debian / Ubuntu
+
+**From a release binary (no toolchain needed):**
+
+Download `anchoochak-linux-amd64.tar.gz` (or `linux-arm64`) from the [Releases](../../releases) page, then:
+
+```sh
+tar xzf anchoochak-linux-amd64.tar.gz
+sudo apt install ffmpeg
+```
+
+**From source:**
+
+```sh
+sudo apt install curl build-essential
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+cargo build --release --manifest-path kit/Cargo.toml
+strip kit/target/release/anchoochak kit/target/release/anchoochak-server   # optional
+```
+
+Smoke test (all platforms):
+
+```sh
+./anchoochak --list-models
+```
+
+## Windows
+
+Install Rust from [rustup.rs](https://rustup.rs) (download and run `rustup-init.exe`), then install ffmpeg:
+
+```sh
+winget install ffmpeg
+```
+
+Build:
+
+```sh
+cargo build --release --manifest-path kit/Cargo.toml
+```
+
+Smoke test:
+
+```sh
+.\target\release\anchoochak.exe --list-models
+```
+
+## macOS
+
+Install the Xcode command-line tools and Rust, then ffmpeg via Homebrew:
+
+```sh
+xcode-select --install
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+brew install ffmpeg
+cargo build --release --manifest-path kit/Cargo.toml
+```
+
+Smoke test:
+
+```sh
+./anchoochak --list-models
+```
