@@ -13,6 +13,7 @@ anchoochak-server [--port 8080] [--model en-fa] [--token SECRET] [--max-body-mb 
 | `--port` | `8080` | TCP port to listen on. |
 | `--model` | `en-fa` | Default model, loaded at startup. First launch downloads it (~37 MB) into the OS cache directory. |
 | `--token` | none | If set, requests must send `Authorization: Bearer SECRET`; otherwise they get `401`. |
+| `--token-file PATH` | none | Read the token from a file (trailing newline trimmed) instead of the command line. Use either `--token` or `--token-file`, not both. |
 | `--max-body-mb` | `100` | Request body limit; larger uploads get `413`. |
 
 ## Endpoints
@@ -59,7 +60,7 @@ const { text } = await res.json();
 
 ## systemd unit
 
-Store the token as a credential (`/etc/credstore/anchoochak/token`) rather than on the command line:
+Store the token as a credential rather than on the command line:
 
 ```ini
 [Unit]
@@ -67,11 +68,13 @@ Description=Anchoochak offline STT server
 After=network.target
 
 [Service]
-ExecStart=/usr/local/bin/anchoochak-server --port 8080 --token %d/anchoochak/token
-LoadCredential=anchoochak/token:/etc/credstore/anchoochak/token
+ExecStart=/usr/local/bin/anchoochak-server --port 8080 --token-file %d/anchoochak/token
+LoadCredential=anchoochak/token:/path/to/token
+DynamicUser=yes
 Restart=always
-User=anchoochak
 
 [Install]
 WantedBy=multi-user.target
 ```
+
+If you don't need the OpenAI HTTP API at all, tinyasr's browser WASM demo (https://dkaraush.github.io/tinyasr/web/) runs transcription entirely in the browser with no server.

@@ -8,6 +8,8 @@ All builds produce two binaries in `kit/target/release/`: `anchoochak` (CLI) and
 
 **From a release binary (no toolchain needed):**
 
+Prebuilt Linux binaries need glibc 2.28+ (Debian 10+, Ubuntu 20.04+); on older systems build from source.
+
 Download `anchoochak-linux-amd64.tar.gz` (or `linux-arm64`) from the [Releases](https://github.com/MMTE/anchochak/releases) page, then:
 
 ```sh
@@ -36,7 +38,7 @@ Smoke test (all platforms):
 Install Rust from [rustup.rs](https://rustup.rs) (download and run `rustup-init.exe`), then install ffmpeg:
 
 ```sh
-winget install ffmpeg
+winget install Gyan.FFmpeg
 ```
 
 Build:

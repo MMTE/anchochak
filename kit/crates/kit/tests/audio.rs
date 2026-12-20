@@ -21,6 +21,14 @@ fn wav_fallback_accepts_16k_mono_rejects_others() {
     }
 }
 
+#[test]
+fn truncated_wav_errors_not_panics() {
+    // data chunk cut off mid-sample must error cleanly, not panic (exit 101)
+    let full = test_wav(16000, 1, &[0i16, 16384, -16384]);
+    let r = anchoochak_kit::audio::wav_16k_mono(&full[..full.len() - 1]);
+    assert!(r.is_err());
+}
+
 /// Writes a minimal PCM16 WAV into bytes via hound itself.
 fn test_wav(rate: u32, ch: u16, samples: &[i16]) -> Vec<u8> {
     let mut buf = Vec::new();

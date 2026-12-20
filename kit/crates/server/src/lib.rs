@@ -2,7 +2,7 @@
 use axum::body::Body;
 use axum::extract::FromRequest;
 use axum::extract::Multipart;
-use axum::http::{header, StatusCode};
+use axum::http::{header, Request, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -63,18 +63,12 @@ async fn transcribe(
     axum::extract::State(s): axum::extract::State<std::sync::Arc<AppState>>,
     request: axum::extract::Request,
 ) -> Response {
-    // Enforce the size limit ourselves: `to_bytes` errors when the body exceeds it
-    let method = request.method().clone();
-    let uri = request.uri().clone();
-    let content_type = request
-        .headers()
-        .get(header::CONTENT_TYPE)
-        .cloned()
-        .unwrap_or_else(|| header::HeaderValue::from_static(""));
+    // Keep the whole request (extensions carry DefaultBodyLimit for Multipart::from_request).
+    let (parts, body) = request.into_parts();
     // Authenticate BEFORE reading the body: unauthenticated oversized requests get 401, not 413
     if let Some(t) = &s.auth {
-        let ok = request
-            .headers()
+        let ok = parts
+            .headers
             .get(header::AUTHORIZATION)
             .and_then(|v| v.to_str().ok())
             == Some(&format!("Bearer {t}"));
@@ -82,23 +76,22 @@ async fn transcribe(
             return err(StatusCode::UNAUTHORIZED, "missing or invalid bearer token");
         }
     }
-    let body = match axum::body::to_bytes(request.into_body(), s.limit).await {
+    let body = match axum::body::to_bytes(body, s.limit).await {
         Ok(b) => b,
         Err(_) => return err(StatusCode::PAYLOAD_TOO_LARGE, "request body exceeds the size limit"),
     };
-    let req = axum::http::Request::builder()
-        .method(method)
-        .uri(uri)
-        .header(header::CONTENT_TYPE, content_type)
-        .body(Body::from(body))
-        .expect("rebuild request");
-    let mut multipart = match Multipart::from_request(req, &()).await {
+    let mut multipart = match Multipart::from_request(Request::from_parts(parts, Body::from(body)), &()).await {
         Ok(m) => m,
         Err(e) => return err(e.status(), &e.body_text()),
     };
     let mut audio: Option<Vec<u8>> = None;
     let mut model = s.default_model.clone();
-    while let Ok(Some(field)) = multipart.next_field().await {
+    loop {
+        let field = match multipart.next_field().await {
+            Ok(Some(f)) => f,
+            Ok(None) => break,
+            Err(e) => return err(StatusCode::BAD_REQUEST, &format!("reading multipart body: {e}")),
+        };
         match field.name().unwrap_or("") {
             "file" => match field.bytes().await {
                 Ok(b) => audio = Some(b.to_vec()),
@@ -153,6 +146,15 @@ fn worker(rx: mpsc::Receiver<Job>) {
 }
 
 pub async fn run(cfg: Config) {
+    // Validate and (first run) download the model before binding, so failures
+    // are visible at startup instead of inside a request.
+    match anchoochak_kit::model::resolve(&cfg.model) {
+        Ok(res) => eprintln!("model ready: {}", res.asr.display()),
+        Err(e) => {
+            eprintln!("error: {e}");
+            std::process::exit(1);
+        }
+    }
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", cfg.port)).await.expect("bind");
     eprintln!("anchoochak-server on 0.0.0.0:{} (model {})", cfg.port, cfg.model);
     axum::serve(listener, app(cfg)).await.expect("serve");

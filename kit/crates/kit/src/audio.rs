@@ -10,7 +10,7 @@ pub fn decode_bytes(data: &[u8]) -> Result<Vec<f32>, String> {
             if data.len() > 12 && &data[0..4] == b"RIFF" && &data[8..12] == b"WAVE" {
                 return wav_16k_mono(data);
             }
-            return Err(format!("could not run ffmpeg: {e}. ffmpeg is required for compressed audio (apt install ffmpeg / brew install ffmpeg); without it only 16 kHz mono PCM16 WAV is supported"));
+            return Err(format!("could not run ffmpeg: {e}. ffmpeg is required for compressed audio (apt install ffmpeg / brew install ffmpeg / winget install Gyan.FFmpeg (Windows)); without it only 16 kHz mono PCM16 WAV is supported"));
         }
         Err(e) => return Err(format!("ffmpeg could not decode the input: {e}")),
     }
@@ -42,7 +42,9 @@ pub fn wav_16k_mono(data: &[u8]) -> Result<Vec<f32>, String> {
         return Err(format!("WAV must be 16000 Hz mono 16-bit (got {} Hz, {} ch, {} bit); install ffmpeg for automatic conversion",
             spec.sample_rate, spec.channels, spec.bits_per_sample));
     }
-    Ok(r.into_samples::<i16>().map(|s| s.unwrap() as f32 / 32768.0).collect())
+    r.into_samples::<i16>()
+        .map(|s| s.map(|v| v as f32 / 32768.0).map_err(|e| e.to_string()))
+        .collect::<Result<Vec<f32>, String>>()
 }
 
 pub fn pcm16le_to_f32(bytes: &[u8]) -> Vec<f32> {

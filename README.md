@@ -4,7 +4,7 @@ Offline speech-to-text around [tinyasr](https://github.com/dkaraush/tinyasr) —
 
 ## خلاصه (فارسی)
 
-عنچوچک یک ابزار گفتار-به-متن آفلاین است که روی کتابخانه [tinyasr](https://github.com/dkaraush/tinyasr) ساخته شده و از فارسی پشتیبانی می‌کند. برای استفاده، یک باینری آماده از صفحه [Releases](../../releases) دانلود کنید. برای تبدیل ویس تلگرام کافی است فایل صوتی را ذخیره کنید و `./anchoochak voice.ogg` را اجرا کنید؛ متن روی صفحه چاپ می‌شود. همچنین می‌توانید سرور سازگار با API اوپن‌ای‌آی را با `anchoochak-server` اجرا کنید. جزئیات بیشتر در [مستندات](docs/cli.md) و بقیه پوشه `docs/`.
+عنچوچک یک ابزار گفتار-به-متن آفلاین است که روی کتابخانه [tinyasr](https://github.com/dkaraush/tinyasr) ساخته شده و از فارسی پشتیبانی می‌کند. برای استفاده، یک باینری آماده از صفحه [Releases](https://github.com/MMTE/anchochak/releases) دانلود کنید. برای تبدیل ویس تلگرام کافی است فایل صوتی را ذخیره کنید و `./anchoochak voice.ogg` را اجرا کنید؛ متن روی صفحه چاپ می‌شود. همچنین می‌توانید سرور سازگار با API اوپن‌ای‌آی را با `anchoochak-server` اجرا کنید. جزئیات بیشتر در [مستندات](docs/cli.md) و بقیه پوشه `docs/`.
 
 ## What is tinyasr?
 
@@ -12,7 +12,7 @@ Offline speech-to-text around [tinyasr](https://github.com/dkaraush/tinyasr) —
 
 ## Use it yourself
 
-Download a binary from the [Releases](../../releases) page — archives contain both `anchoochak` and `anchoochak-server` plus a `USAGE.txt`. Then:
+Download a binary from the [Releases](https://github.com/MMTE/anchochak/releases) page — archives contain both `anchoochak` and `anchoochak-server` plus a `USAGE.txt`. Then:
 
 ```sh
 ./anchoochak voice.ogg
@@ -75,7 +75,7 @@ Binaries land in `kit/target/release/`. Per-OS prerequisites and smoke tests: [d
 
 ## The macOS assistant
 
-A macOS dictation assistant — double-press the right ⌘ key to dictate, Persian-first — is planned in this repository under [`mac/`](mac/). Until it lands, [docs/cli.md](docs/cli.md) and the server cover scripted and programmatic dictation.
+A macOS dictation assistant — double-press the right ⌘ key to dictate, Persian-first — is planned in this repository under `mac/`. Until it lands, [docs/cli.md](docs/cli.md) and the server cover scripted and programmatic dictation.
 
 ## License
 

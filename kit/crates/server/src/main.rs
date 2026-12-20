@@ -9,6 +9,8 @@ struct Args {
     model: String,
     #[arg(long)]
     token: Option<String>,
+    #[arg(long, conflicts_with = "token")]
+    token_file: Option<String>,
     #[arg(long, default_value_t = 100)]
     max_body_mb: usize,
 }
@@ -16,10 +18,23 @@ struct Args {
 #[tokio::main]
 async fn main() {
     let a = Args::parse();
+    let token = match (a.token, a.token_file) {
+        (Some(t), None) => Some(t),
+        (None, Some(p)) => match std::fs::read_to_string(&p) {
+            Ok(t) => Some(t.trim_end_matches(['\n', '\r']).to_string()),
+            Err(e) => {
+                eprintln!("error: cannot read --token-file {p}: {e}");
+                std::process::exit(1);
+            }
+        },
+        // clap's conflicts_with already rejects both together
+        (Some(_), Some(_)) => unreachable!(),
+        (None, None) => None,
+    };
     anchoochak_server::run(anchoochak_server::Config {
         port: a.port,
         model: a.model,
-        token: a.token,
+        token,
         max_body_bytes: a.max_body_mb * 1024 * 1024,
     })
     .await;
