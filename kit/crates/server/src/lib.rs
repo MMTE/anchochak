@@ -1,0 +1,157 @@
+//! OpenAI-compatible transcription server around tinyasr.
+use axum::body::Body;
+use axum::extract::FromRequest;
+use axum::extract::Multipart;
+use axum::http::{header, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post};
+use axum::{Json, Router};
+use std::collections::HashMap;
+use std::sync::mpsc;
+
+pub struct Config {
+    pub port: u16,
+    pub model: String,
+    pub token: Option<String>,
+    pub max_body_bytes: usize,
+}
+
+struct Job {
+    audio: Vec<u8>,
+    model: String,
+    reply: tokio::sync::oneshot::Sender<Result<(Vec<tinyasr::Word>, String), String>>,
+}
+
+pub fn test_app(cfg: Config) -> Router {
+    app(cfg)
+}
+
+struct AppState {
+    tx: mpsc::Sender<Job>,
+    default_model: String,
+    auth: Option<String>,
+    limit: usize,
+}
+
+fn app(cfg: Config) -> Router {
+    let (tx, rx) = mpsc::channel::<Job>();
+    std::thread::spawn(move || worker(rx)); // one thread owns all Models
+    let limit = cfg.max_body_bytes;
+    let state = std::sync::Arc::new(AppState {
+        tx,
+        default_model: cfg.model.clone(),
+        auth: cfg.token,
+        limit,
+    });
+    Router::new()
+        .route("/health", get(health))
+        .route("/v1/audio/transcriptions", post(transcribe))
+        .layer(axum::extract::DefaultBodyLimit::max(limit))
+        .with_state(state)
+}
+
+async fn health(axum::extract::State(s): axum::extract::State<std::sync::Arc<AppState>>) -> Response {
+    // serde_json reorders keys; emit the exact shape ourselves
+    (
+        [(header::CONTENT_TYPE, "application/json")],
+        format!(r#"{{"ok":true,"model":"{}"}}"#, s.default_model),
+    )
+        .into_response()
+}
+
+async fn transcribe(
+    axum::extract::State(s): axum::extract::State<std::sync::Arc<AppState>>,
+    request: axum::extract::Request,
+) -> Response {
+    // Enforce the size limit ourselves: `to_bytes` errors when the body exceeds it
+    let method = request.method().clone();
+    let uri = request.uri().clone();
+    let content_type = request
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .cloned()
+        .unwrap_or_else(|| header::HeaderValue::from_static(""));
+    let auth_header = request
+        .headers()
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    let body = match axum::body::to_bytes(request.into_body(), s.limit).await {
+        Ok(b) => b,
+        Err(_) => return err(StatusCode::PAYLOAD_TOO_LARGE, "request body exceeds the size limit"),
+    };
+    let req = axum::http::Request::builder()
+        .method(method)
+        .uri(uri)
+        .header(header::CONTENT_TYPE, content_type)
+        .body(Body::from(body))
+        .expect("rebuild request");
+    let mut multipart = match Multipart::from_request(req, &()).await {
+        Ok(m) => m,
+        Err(e) => return err(e.status(), &e.body_text()),
+    };
+    if let Some(t) = &s.auth
+        && auth_header.as_deref() != Some(&format!("Bearer {t}"))
+    {
+        return err(StatusCode::UNAUTHORIZED, "missing or invalid bearer token");
+    }
+    let mut audio: Option<Vec<u8>> = None;
+    let mut model = s.default_model.clone();
+    while let Ok(Some(field)) = multipart.next_field().await {
+        match field.name().unwrap_or("") {
+            "file" => {
+                audio = Some(field.bytes().await.map_err(|e| e.to_string()).map(|b| b.to_vec()).unwrap_or_default())
+            }
+            "model" => {
+                if let Ok(v) = field.text().await {
+                    model = v;
+                }
+            }
+            _ => {} // "language" and friends: accepted, ignored
+        }
+    }
+    let Some(audio) = audio.filter(|a| !a.is_empty()) else {
+        return err(StatusCode::BAD_REQUEST, "missing required multipart field 'file'");
+    };
+    let (rtx, rrx) = tokio::sync::oneshot::channel();
+    if s.tx.send(Job { audio, model, reply: rtx }).is_err() {
+        return err(StatusCode::INTERNAL_SERVER_ERROR, "worker is gone");
+    }
+    match rrx.await {
+        Ok(Ok((words, _lang))) => Json(serde_json::json!({
+            "text": anchoochak_kit::transcribe::words_to_text(&words)
+        }))
+        .into_response(),
+        Ok(Err(e)) => err(StatusCode::INTERNAL_SERVER_ERROR, &e),
+        Err(_) => err(StatusCode::INTERNAL_SERVER_ERROR, "worker dropped the job"),
+    }
+}
+
+fn err(status: StatusCode, msg: &str) -> Response {
+    (status, Json(serde_json::json!({"error": {"message": msg}}))).into_response()
+}
+
+fn worker(rx: mpsc::Receiver<Job>) {
+    let mut models: HashMap<String, anchoochak_kit::model::Resolved> = HashMap::new();
+    while let Ok(job) = rx.recv() {
+        let r = (|| -> Result<(Vec<tinyasr::Word>, String), String> {
+            let res = match models.get(&job.model) {
+                Some(r) => r,
+                None => {
+                    let r = anchoochak_kit::model::resolve(&job.model)?;
+                    models.insert(job.model.clone(), r);
+                    models.get(&job.model).unwrap()
+                }
+            };
+            let pcm = anchoochak_kit::audio::decode_bytes(&job.audio)?;
+            anchoochak_kit::transcribe::transcribe(&pcm, res, 4)
+        })();
+        let _ = job.reply.send(r);
+    }
+}
+
+pub async fn run(cfg: Config) {
+    let listener = tokio::net::TcpListener::bind(("0.0.0.0", cfg.port)).await.expect("bind");
+    eprintln!("anchoochak-server on 0.0.0.0:{} (model {})", cfg.port, cfg.model);
+    axum::serve(listener, app(cfg)).await.expect("serve");
+}

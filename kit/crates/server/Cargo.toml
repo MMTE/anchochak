@@ -9,3 +9,12 @@ anchoochak-kit = { path = "../kit" }
 axum = { version = "0.8", features = ["multipart"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
 serde_json = { workspace = true }
+tinyasr = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+
+[lib]
+name = "anchoochak_server"
+path = "src/lib.rs"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
