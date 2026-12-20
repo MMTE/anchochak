@@ -7,7 +7,7 @@
  * the page, stored whole here) · everything else on this origin (stale-while-revalidate).
  */
 
-const VERSION = "v14"; // bump when a shell file changes so installed apps pick it up
+const VERSION = "v15"; // bump when a shell file changes so installed apps pick it up
 const SHELL = `${VERSION}-shell`;
 const SHELL_FILES = [
   "./",
@@ -17,6 +17,7 @@ const SHELL_FILES = [
   "sw-reg.js",
   "manifest.webmanifest",
   "assets/mascot.png",
+  "assets/icon-512.png",
   "assets/fonts/Sahel-VF.woff2",
   "assets/fonts/IBMPlexSans-Variable.woff2",
 ];
