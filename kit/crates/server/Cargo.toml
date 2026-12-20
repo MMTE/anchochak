@@ -1,0 +1,11 @@
+[package]
+name = "anchoochak-server"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anchoochak-kit = { path = "../kit" }
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+serde_json = { workspace = true }

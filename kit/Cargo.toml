@@ -1,0 +1,11 @@
+[workspace]
+resolver = "3"
+members = ["crates/kit", "crates/cli", "crates/server"]
+
+[workspace.package]
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "529f4b15dcef77c7f05787aa0f056b9a29fc5dc5" }
+serde_json = "1"
