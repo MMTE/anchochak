@@ -1,0 +1,62 @@
+<!-- anchochak web — offline in-browser transcription. GPL-3.0-or-later. -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>عنچوچک — تبدیل گفتار به متن در مرورگر</title>
+  <meta name="description" content="تبدیل گفتار به متن کاملاً داخل مرورگر: فایل صوتی (ویس تلگرام، mp3، wav…) را بدهید، متن و زیرنویس SRT بگیرید. بدون سرور، بدون آپلود.">
+  <link rel="icon" href="../assets/mascot.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button id="langToggle" class="lang-toggle" type="button">English</button>
+
+  <main>
+    <header>
+      <img src="../assets/mascot.png" alt="" width="72" height="79">
+      <h1>عنچوچک <span class="latin">anchoochak</span></h1>
+      <p class="tagline" data-i18n="tagline"></p>
+      <p class="privacy" data-i18n="privacy"></p>
+    </header>
+
+    <section id="drop" class="drop">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+      </svg>
+      <p id="dropHint" data-i18n="drop"></p>
+      <p class="or"><span data-i18n="or"></span></p>
+      <button id="chooseBtn" class="btn primary" type="button" data-i18n="choose"></button>
+      <input id="fileInput" type="file" accept="audio/*,.ogg,.opus,.m4a,.flac" hidden>
+      <p class="formats" data-i18n="formats"></p>
+    </section>
+
+    <section id="progressWrap" hidden>
+      <p id="status" role="status"></p>
+      <div class="bar"><div id="progressBar"></div></div>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+
+    <section id="result" hidden>
+      <h2 data-i18n="result"></h2>
+      <p id="meta" class="meta"></p>
+      <textarea id="transcript" spellcheck="false" dir="auto"></textarea>
+      <div class="actions">
+        <button id="copyBtn" class="btn" type="button" data-i18n="copy"></button>
+        <button id="txtBtn" class="btn" type="button" data-i18n="downloadTxt"></button>
+        <button id="srtBtn" class="btn primary" type="button" data-i18n="downloadSrt"></button>
+        <button id="vttBtn" class="btn" type="button" data-i18n="downloadVtt"></button>
+        <button id="newBtn" class="btn ghost" type="button" data-i18n="newFile"></button>
+      </div>
+    </section>
+
+    <footer>
+      <p class="roadmap" data-i18n="roadmap"></p>
+      <p class="footnote"><span data-i18n="footer"></span> · <a href="https://github.com/MMTE/anchochak" target="_blank" rel="noopener">GitHub</a></p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

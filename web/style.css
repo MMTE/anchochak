@@ -1,0 +1,137 @@
+/* anchochak web — GPL-3.0-or-later. Farsi-first; dir flips with the toggle. */
+
+:root {
+  --fg: #1a1f27;
+  --muted: #5b6472;
+  --border: #d9dee7;
+  --surface: #ffffff;
+  --bg: #f4f6fa;
+  --accent: #1f6feb;
+  --accent-strong: #1858c0;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Vazirmatn", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.7;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+.lang-toggle {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+header { text-align: center; margin-bottom: 2rem; }
+header img { width: 72px; height: auto; }
+
+h1 {
+  font-size: 1.7rem;
+  margin: 0.4rem 0 0.2rem;
+}
+h1 .latin { font-size: 1rem; color: var(--muted); font-weight: 400; }
+
+.tagline { font-size: 1.05rem; margin: 0.2rem 0; }
+.privacy { color: var(--muted); font-size: 0.88rem; max-width: 46ch; margin: 0.6rem auto 0; }
+
+.drop {
+  background: var(--surface);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.drop.over { border-color: var(--accent); background: #eef4fe; }
+.drop p { margin: 0.4rem 0; }
+.drop .or { color: var(--muted); font-size: 0.85rem; }
+.formats { color: var(--muted); font-size: 0.8rem; margin-top: 1rem !important; }
+
+.btn {
+  font: inherit;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 10px;
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-strong); color: #fff; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--fg); }
+
+#progressWrap { margin-top: 1.5rem; }
+#status { font-size: 0.92rem; color: var(--muted); margin: 0 0 0.5rem; }
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+#progressBar {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+#progressBar.indeterminate {
+  width: 30% !important;
+  animation: slide 1.1s ease-in-out infinite alternate;
+}
+@keyframes slide { from { margin-inline-start: 0; } to { margin-inline-start: 70%; } }
+
+.error {
+  background: #fdecea;
+  color: #9b1c1c;
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  font-size: 0.92rem;
+}
+
+#result h2 { font-size: 1.15rem; margin: 1.8rem 0 0.3rem; }
+.meta { color: var(--muted); font-size: 0.85rem; margin: 0 0 0.8rem; }
+
+#transcript {
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  font: inherit;
+  direction: ltr; /* textarea content dir set via dir="auto" */
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+
+footer { margin-top: 3rem; text-align: center; }
+.roadmap { color: var(--muted); font-size: 0.85rem; }
+.footnote { color: var(--muted); font-size: 0.8rem; }
+footer a { color: var(--accent); }
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.4rem; }
+  .actions .btn { flex: 1 1 45%; }
+}
