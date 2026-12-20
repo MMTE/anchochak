@@ -131,7 +131,7 @@ Debian/Ubuntu, macOS, and Windows: `rustup` + `cargo build --release --manifest-
 
 ## Roadmap
 
-A macOS dictation assistant (double-press the right ⌘ key, speak, text lands at the cursor) will live in `mac/`. The web page is headed toward direct video-to-subtitle, subtitled-video generation and editing — all offline in the browser.
+A macOS dictation assistant (double-press the right ⌘ key, speak, text lands at the cursor) will live in `mac/`.
 
 ## License
 

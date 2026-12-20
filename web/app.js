@@ -34,7 +34,6 @@ const STRINGS = {
     duration: "مدت",
     errorDecode: "این فایل در مرورگر شما قابل خواندن نیست. اگر ویس تلگرام (ogg) است، با کروم یا فایرفاکس امتحان کنید.",
     error: "خطا",
-    roadmap: "نقشه راه: تبدیل مستقیم ویدیو به زیرنویس، ساخت ویدیوی زیرنویس‌دار و ویرایش آن — همه در همین مرورگر و آفلاین.",
     footer: "عنچوچک روی موتور متن‌باز tinyasr کار می‌کند · GPL-3.0",
   },
   en: {
@@ -60,7 +59,6 @@ const STRINGS = {
     duration: "Duration",
     errorDecode: "This file can’t be decoded by your browser. For Telegram voice notes (ogg), try Chrome or Firefox.",
     error: "Error",
-    roadmap: "Roadmap: direct video-to-subtitle, subtitled-video generation and editing — all in this same offline browser page.",
     footer: "anchoochak runs on the open-source tinyasr engine · GPL-3.0",
   },
 };

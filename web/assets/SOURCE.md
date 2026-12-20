@@ -14,3 +14,6 @@ The Rust kit in this repo pins a different, independently verified revision
 
 License: GPL-3.0-or-later, including the model files. Serving these files is
 distribution under the GPL; keep this notice.
+
+- `mascot.png` — project mascot (AI-generated, in-repo).
+- `fonts/Vazirmatn-Variable.woff2` + `fonts/OFL.txt` — from https://github.com/rastikerdar/vazirmatn (SIL OFL 1.1).
