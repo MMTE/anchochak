@@ -7,7 +7,7 @@
  * the page, stored whole here) · everything else on this origin (stale-while-revalidate).
  */
 
-const VERSION = "v15"; // bump when a shell file changes so installed apps pick it up
+const VERSION = "v16"; // bump when a shell file changes so installed apps pick it up
 const SHELL = `${VERSION}-shell`;
 const SHELL_FILES = [
   "./",

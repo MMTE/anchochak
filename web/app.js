@@ -64,7 +64,7 @@ const STRINGS = {
     jumpBack: "موقع ادامه بعد از ادیت، به عقب برگردد",
     secs: "ثانیه",
     privacy: "فایل صوتی شما هیچ‌وقت از این صفحه بیرون نمی‌رود؛ همه‌چیز آفلاین و روی دستگاه خودتان پردازش می‌شود. مدل (~۳۳ مگابایت) فقط یک بار دانلود و در مرورگر ذخیره می‌شود.",
-    credits: 'عنچوچک روی موتور متن‌باز <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">tinyasr</a> کار می‌کند · <a href="https://github.com/MMTE/anchochak/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a> · <a href="https://github.com/MMTE/anchoochak" target="_blank" rel="noopener">GitHub</a>',
+    credits: 'عنچوچک روی موتور متن‌باز <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">tinyasr</a> کار می‌کند · <a href="https://github.com/MMTE/anchochak/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a> · <a href="https://github.com/MMTE/anchochak" target="_blank" rel="noopener">GitHub</a>',
   },
   en: {
     brand: "Anchoochak",
