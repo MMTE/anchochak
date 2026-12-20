@@ -4,7 +4,7 @@ Offline speech-to-text around [tinyasr](https://github.com/dkaraush/tinyasr) —
 
 ## خلاصه (فارسی)
 
-آنچوچک یک ابزار متن‌به‌گفتار معکوس آفلاین است که روی کتابخانه [tinyasr](https://github.com/dkaraush/tinyasr) ساخته شده و از فارسی پشتیبانی می‌کند. برای استفاده، یک باینری آماده از صفحه [Releases](../../releases) دانلود کنید. برای تبدیل ویس تلگرام کافی است فایل صوتی را ذخیره کنید و `./anchoochak voice.ogg` را اجرا کنید؛ متن روی صفحه چاپ می‌شود. همچنین می‌توانید سرور سازگار با API اوپن‌ای‌آی را با `anchoochak-server` اجرا کنید. جزئیات بیشتر در [مستندات](docs/cli.md) و بقیه پوشه `docs/`.
+عنچوچک یک ابزار گفتار-به-متن آفلاین است که روی کتابخانه [tinyasr](https://github.com/dkaraush/tinyasr) ساخته شده و از فارسی پشتیبانی می‌کند. برای استفاده، یک باینری آماده از صفحه [Releases](../../releases) دانلود کنید. برای تبدیل ویس تلگرام کافی است فایل صوتی را ذخیره کنید و `./anchoochak voice.ogg` را اجرا کنید؛ متن روی صفحه چاپ می‌شود. همچنین می‌توانید سرور سازگار با API اوپن‌ای‌آی را با `anchoochak-server` اجرا کنید. جزئیات بیشتر در [مستندات](docs/cli.md) و بقیه پوشه `docs/`.
 
 ## What is tinyasr?
 
@@ -43,6 +43,8 @@ const { text } = await res.json();
 curl -F file=@voice.ogg http://localhost:8080/v1/audio/transcriptions
 ```
 
+If the server runs with `--token`, add `-H "Authorization: Bearer my-secret"`.
+
 See [docs/server.md](docs/server.md) for flags, authentication, and a systemd unit.
 
 **Use the `tinyasr` crate directly in Rust** (Anchoochak's [kit crate](kit/crates/kit/src/transcribe.rs) is a complete example):
@@ -73,7 +75,7 @@ Binaries land in `kit/target/release/`. Per-OS prerequisites and smoke tests: [d
 
 ## The macOS assistant
 
-A macOS dictation assistant — press-and-hold the right ⌘ key to dictate, Persian-first — is planned in this repository under [`mac/`](mac/). Until it lands, [docs/cli.md](docs/cli.md) and the server cover scripted and programmatic dictation.
+A macOS dictation assistant — double-press the right ⌘ key to dictate, Persian-first — is planned in this repository under [`mac/`](mac/). Until it lands, [docs/cli.md](docs/cli.md) and the server cover scripted and programmatic dictation.
 
 ## License
 

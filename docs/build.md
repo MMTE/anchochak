@@ -8,7 +8,7 @@ All builds produce two binaries in `kit/target/release/`: `anchoochak` (CLI) and
 
 **From a release binary (no toolchain needed):**
 
-Download `anchoochak-linux-amd64.tar.gz` (or `linux-arm64`) from the [Releases](../../releases) page, then:
+Download `anchoochak-linux-amd64.tar.gz` (or `linux-arm64`) from the [Releases](https://github.com/MMTE/anchochak/releases) page, then:
 
 ```sh
 tar xzf anchoochak-linux-amd64.tar.gz
@@ -48,7 +48,7 @@ cargo build --release --manifest-path kit/Cargo.toml
 Smoke test:
 
 ```sh
-.\target\release\anchoochak.exe --list-models
+.\kit\target\release\anchoochak.exe --list-models
 ```
 
 ## macOS
