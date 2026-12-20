@@ -8,7 +8,7 @@ All builds produce two binaries in `kit/target/release/`: `anchoochak` (CLI) and
 
 **From a release binary (no toolchain needed):**
 
-Prebuilt Linux binaries need glibc 2.28+ (Debian 10+, Ubuntu 20.04+); on older systems build from source.
+Prebuilt Linux binaries need glibc 2.39 (Ubuntu 24.04+, Debian 13+); on older systems build from source.
 
 Download `anchoochak-linux-amd64.tar.gz` (or `linux-arm64`) from the [Releases](https://github.com/MMTE/anchochak/releases) page, then:
 

@@ -21,44 +21,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest,        name: linux-amd64,   ext: tar.gz, target: x86_64-unknown-linux-gnu.2.28 }
-          - { os: ubuntu-24.04-arm,     name: linux-arm64,   ext: tar.gz, target: aarch64-unknown-linux-gnu.2.28 }
-          - { os: macos-latest,         name: macos-arm64,   ext: tar.gz, target: "" }
-          - { os: macos-15-intel,       name: macos-x86_64,  ext: tar.gz, target: "" }
-          - { os: windows-latest,       name: windows-amd64, ext: zip, target: "" }
+          - { os: ubuntu-latest,    name: linux-amd64,   ext: tar.gz }
+          - { os: ubuntu-24.04-arm, name: linux-arm64,   ext: tar.gz }
+          - { os: macos-latest,     name: macos-arm64,   ext: tar.gz }
+          - { os: macos-15-intel,   name: macos-x86_64,  ext: tar.gz }
+          - { os: windows-latest,   name: windows-amd64, ext: zip }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: kit }
-      - name: install zig
-        if: runner.os == 'Linux'
-        uses: mlugg/setup-zig@v1
-      - name: install cargo-zigbuild for old-glibc linux builds
-        if: runner.os == 'Linux'
-        run: cargo install cargo-zigbuild --locked
       - name: build
         shell: bash
-        run: |
-          if [ -n "${{ matrix.target }}" ]; then
-            cargo zigbuild --release --target ${{ matrix.target }} --manifest-path kit/Cargo.toml
-          else
-            cargo build --release --manifest-path kit/Cargo.toml
-          fi
+        run: cargo build --release --manifest-path kit/Cargo.toml
       - name: package
         shell: bash
         run: |
-          # zigbuild targets carry a glibc suffix (…gnu.2.28) but write into …/target/<triple>/release
-          tdir="${{ matrix.target }}"
-          tdir="${tdir%%.*}"
-          dir="kit/target/release"
-          [ -n "$tdir" ] && dir="kit/target/$tdir/release"
           mkdir pkg
-          cp "$dir"/anchoochak "$dir"/anchoochak-server pkg/ 2>/dev/null || cp "$dir"/anchoochak.exe "$dir"/anchoochak-server.exe pkg/
+          cp kit/target/release/anchoochak kit/target/release/anchoochak-server pkg/ 2>/dev/null || cp kit/target/release/anchoochak.exe kit/target/release/anchoochak-server.exe pkg/
           cp kit/.ci/USAGE.txt LICENSE pkg/
           if [ "${{ matrix.ext }}" = tar.gz ]; then tar czf "anchoochak-${{ matrix.name }}.tar.gz" -C pkg .; else 7z a "anchoochak-${{ matrix.name }}.zip" ./pkg/*; fi
-          mv "anchoochak-${{ matrix.name }}.${{ matrix.ext }}" kit/target/release/
       - uses: softprops/action-gh-release@v2
         with:
           files: kit/target/release/anchoochak-${{ matrix.name }}.${{ matrix.ext }}
