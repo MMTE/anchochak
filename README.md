@@ -113,7 +113,9 @@ let mut t = tinyasr::Transcription::new(&models, &pcm, &[], beam); // [] = all l
 while let Some(words) = t.next() { /* final word pieces */ }
 ```
 
-The [kit crate](kit/crates/kit/src/transcribe.rs) is a complete example: audio decode, model download/cache, transcription. A C API ships upstream (`tinyasr.h`), and tinyasr compiles to WebAssembly for in-browser use — try the [live demo](https://dkaraush.github.io/tinyasr/web/).
+The [kit crate](kit/crates/kit/src/transcribe.rs) is a complete example: audio decode, model download/cache, transcription. A C API ships upstream (`tinyasr.h`). And for fully client-side use, tinyasr compiles to WebAssembly — see below.
+
+**In the browser:** [mmte.github.io/anchochak](https://mmte.github.io/anchochak/) — a Farsi-first page that transcribes uploaded audio entirely client-side (nothing is uploaded anywhere): drop a file, get text, SRT and VTT. The page and its vendored engine files live in [`web/`](web/).
 
 ## What is tinyasr?
 
@@ -129,7 +131,7 @@ Debian/Ubuntu, macOS, and Windows: `rustup` + `cargo build --release --manifest-
 
 ## Roadmap
 
-A macOS dictation assistant (double-press the right ⌘ key, speak, text lands at the cursor) will live in `mac/`.
+A macOS dictation assistant (double-press the right ⌘ key, speak, text lands at the cursor) will live in `mac/`. The web page is headed toward direct video-to-subtitle, subtitled-video generation and editing — all offline in the browser.
 
 ## License
 
