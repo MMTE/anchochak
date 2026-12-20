@@ -32,6 +32,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: kit }
+      - name: install zig
+        if: runner.os == 'Linux'
+        uses: mlugg/setup-zig@v1
       - name: install cargo-zigbuild for old-glibc linux builds
         if: runner.os == 'Linux'
         run: cargo install cargo-zigbuild --locked
@@ -53,7 +56,7 @@ jobs:
           [ -n "$tdir" ] && dir="kit/target/$tdir/release"
           mkdir pkg
           cp "$dir"/anchoochak "$dir"/anchoochak-server pkg/ 2>/dev/null || cp "$dir"/anchoochak.exe "$dir"/anchoochak-server.exe pkg/
-          cp ../../.ci/USAGE.txt ../../LICENSE pkg/
+          cp kit/.ci/USAGE.txt LICENSE pkg/
           if [ "${{ matrix.ext }}" = tar.gz ]; then tar czf "anchoochak-${{ matrix.name }}.tar.gz" -C pkg .; else 7z a "anchoochak-${{ matrix.name }}.zip" ./pkg/*; fi
           mv "anchoochak-${{ matrix.name }}.${{ matrix.ext }}" kit/target/release/
       - uses: softprops/action-gh-release@v2
