@@ -1,5 +1,5 @@
 //! Input bytes → 16 kHz mono f32.
-use std::io::{Read, Write};
+use std::io::Write;
 use std::process::{Command, Stdio};
 
 pub fn decode_bytes(data: &[u8]) -> Result<Vec<f32>, String> {
