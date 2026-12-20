@@ -8,7 +8,7 @@ All builds produce two binaries in `kit/target/release/`: `anchoochak` (CLI) and
 
 **From a release binary (no toolchain needed):**
 
-Prebuilt Linux binaries need glibc 2.39 (Ubuntu 24.04+, Debian 13+); on older systems build from source.
+Prebuilt Linux binaries need glibc ≥ 2.39 (Ubuntu 24.04+, Debian 13+); on older systems build from source.
 
 Download `anchoochak-linux-amd64.tar.gz` (or `linux-arm64`) from the [Releases](https://github.com/MMTE/anchochak/releases) page, then:
 
@@ -18,6 +18,8 @@ sudo apt install ffmpeg
 ```
 
 **From source:**
+
+On a small VM (≤ 512 MB RAM) add swap first (`fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile` as root) — rustc otherwise runs out of memory.
 
 ```sh
 sudo apt install curl build-essential
