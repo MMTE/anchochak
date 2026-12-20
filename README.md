@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" width="96" alt="anchoochak">
+  <img src="assets/mascot.png" width="132" alt="Anchoochak mascot — the waving baboon">
 </p>
 
 <h1 align="center">Anchoochak (عنچوچک)</h1>
@@ -134,3 +134,5 @@ A macOS dictation assistant (double-press the right ⌘ key, speak, text lands a
 ## License
 
 GPL-3.0-or-later — see [LICENSE](LICENSE). tinyasr and its models are GPL-3.0. The [test fixture](kit/crates/kit/tests/fixtures/README.md) is CC BY-SA 3.0 from Wikimedia.
+
+Mascot art generated with AI; [full-resolution source](assets/mascot-full.png) is the app-icon source for the planned macOS assistant.
