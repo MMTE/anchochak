@@ -88,7 +88,7 @@ Batch your Telegram backlog: `for f in *.ogg; do anchoochak "$f" > "$f.txt"; don
 ## Run an OpenAI-compatible server
 
 ```sh
-$ anchoochak-server --port 8080 --token-file /run/secret/token
+$ anchoochak-server --host 0.0.0.0 --port 8080 --token-file /run/secret/token
 model ready: ~/.cache/anchoochak/en-fa.tzf
 anchoochak-server on 0.0.0.0:8080
 ```

@@ -5,11 +5,12 @@
 ## Running
 
 ```sh
-anchoochak-server [--port 8080] [--model en-fa] [--token SECRET] [--max-body-mb 100]
+anchoochak-server [--host 127.0.0.1] [--port 8080] [--model en-fa] [--token SECRET] [--max-body-mb 100]
 ```
 
 | Flag | Default | Description |
 |------|---------|-------------|
+| `--host` | `127.0.0.1` | Address to bind. The loopback default keeps the endpoint private; pass `0.0.0.0` (and set a `--token`) to expose it to your network. |
 | `--port` | `8080` | TCP port to listen on. |
 | `--model` | `en-fa` | Default model, loaded at startup. First launch downloads it (~37 MB) into the OS cache directory. |
 | `--token` | none | If set, requests must send `Authorization: Bearer SECRET`; otherwise they get `401`. |
@@ -68,7 +69,7 @@ Description=Anchoochak offline STT server
 After=network.target
 
 [Service]
-ExecStart=/usr/local/bin/anchoochak-server --port 8080 --token-file %d/anchoochak/token
+ExecStart=/usr/local/bin/anchoochak-server --host 0.0.0.0 --port 8080 --token-file %d/anchoochak/token
 LoadCredential=anchoochak/token:/path/to/token
 DynamicUser=yes
 Restart=always

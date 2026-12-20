@@ -10,6 +10,7 @@ use std::collections::HashMap;
 use std::sync::mpsc;
 
 pub struct Config {
+    pub host: String,
     pub port: u16,
     pub model: String,
     pub token: Option<String>,
@@ -155,7 +156,7 @@ pub async fn run(cfg: Config) {
             std::process::exit(1);
         }
     }
-    let listener = tokio::net::TcpListener::bind(("0.0.0.0", cfg.port)).await.expect("bind");
-    eprintln!("anchoochak-server on 0.0.0.0:{} (model {})", cfg.port, cfg.model);
+    let listener = tokio::net::TcpListener::bind((cfg.host.as_str(), cfg.port)).await.expect("bind");
+    eprintln!("anchoochak-server on {}:{} (model {})", cfg.host, cfg.port, cfg.model);
     axum::serve(listener, app(cfg)).await.expect("serve");
 }

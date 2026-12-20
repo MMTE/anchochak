@@ -3,6 +3,8 @@ use clap::Parser;
 #[derive(Parser)]
 #[command(name = "anchoochak-server", version, about = "OpenAI-compatible STT server (tinyasr)")]
 struct Args {
+    #[arg(long, default_value = "127.0.0.1")]
+    host: String,
     #[arg(long, default_value_t = 8080)]
     port: u16,
     #[arg(long, default_value = "en-fa")]
@@ -32,6 +34,7 @@ async fn main() {
         (None, None) => None,
     };
     anchoochak_server::run(anchoochak_server::Config {
+        host: a.host,
         port: a.port,
         model: a.model,
         token,

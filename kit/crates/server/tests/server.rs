@@ -4,6 +4,7 @@ use tower::ServiceExt;
 
 fn app_limited(token: Option<&str>, max_body_bytes: usize) -> axum::Router {
     anchoochak_server::test_app(anchoochak_server::Config {
+        host: "127.0.0.1".into(),
         port: 0,
         model: "en-fa".into(),
         token: token.map(str::to_string),
