@@ -20,6 +20,8 @@ const STRINGS = {
   fa: {
     brand: "عنچوچک",
     lede: "تبدیل گفتار به متن",
+    navAbout: "توضیحات",
+    navGithub: "گیت‌هاب",
     drop: "فایل صوتی را اینجا رها کنید",
     choose: "انتخاب فایل",
     formats: "ogg / mp3 / m4a / wav / flac / opus — پشتیبانی چند فایل با هم؛ بهترین پشتیبانی در کروم و فایرفاکس",
@@ -44,6 +46,11 @@ const STRINGS = {
     downloadTxt: "متن (txt)",
     downloadSrt: "زیرنویس (srt)",
     downloadVtt: "زیرنویس (vtt)",
+    download: "دانلود",
+    removeConfirm: "مطمئنی؟ حذف کن",
+    pageTitle: "تبدیل گفتار به متن، آفلاین و در مرورگر",
+    fullPage: "تمام‌صفحه",
+    exitFullPage: "بازگشت از تمام‌صفحه",
     words: "واژه",
     fileCount: "فایل",
     errorDecode: "این فایل در مرورگر شما قابل خواندن نیست. اگر ویس تلگرام (ogg) است، با کروم یا فایرفاکس امتحان کنید.",
@@ -69,6 +76,8 @@ const STRINGS = {
   en: {
     brand: "Anchoochak",
     lede: "Speech to text, entirely inside your browser",
+    navAbout: "About",
+    navGithub: "GitHub",
     drop: "Drop audio files here",
     choose: "Choose files",
     formats: "ogg / mp3 / m4a / wav / flac / opus — several at a time; best support in Chrome and Firefox",
@@ -93,6 +102,11 @@ const STRINGS = {
     downloadTxt: "Text (txt)",
     downloadSrt: "Subtitles (srt)",
     downloadVtt: "Subtitles (vtt)",
+    download: "Download",
+    removeConfirm: "Sure? Remove",
+    pageTitle: "Speech to text, offline in your browser",
+    fullPage: "Full page",
+    exitFullPage: "Exit full page",
     words: "words",
     fileCount: "files",
     errorDecode: "This file can’t be decoded by your browser. For Telegram voice notes (ogg), try Chrome or Firefox.",
@@ -120,6 +134,18 @@ const STRINGS = {
 let lang = localStorage.getItem("anchoochak-lang") || "fa";
 const t = (key) => STRINGS[lang][key];
 
+const ZOOM_IN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>';
+const ZOOM_OUT = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6"></path><path d="M20 10h-6V4"></path><path d="M14 10l7-7"></path><path d="M3 21l7-7"></path></svg>';
+
+function updateZoomBtn() {
+  const on = document.querySelector(".out-panel").classList.contains("full");
+  const btn = $("zoomBtn");
+  btn.setAttribute("aria-pressed", on);
+  btn.innerHTML = on ? ZOOM_OUT : ZOOM_IN;
+  btn.title = t(on ? "exitFullPage" : "fullPage");
+  btn.setAttribute("aria-label", btn.title);
+}
+
 function applyLang() {
   const fa = lang === "fa";
   const root = document.documentElement;
@@ -130,7 +156,8 @@ function applyLang() {
   $("langToggle").textContent = fa ? "English" : "فارسی";
   $("langToggle").lang = fa ? "en" : "fa";
   $("title").textContent = t("brand");
-  document.title = `${t("brand")} — ${t("lede")}`;
+  document.title = `${t("brand")} — ${t("pageTitle")}`;
+  updateZoomBtn();
   renderModel();
   for (const job of jobs) buildRow(job);
   renderQueueMeta();
@@ -570,13 +597,33 @@ const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Mat
 const mmss = (s) => `${pad(Math.floor(s / 60), 2)}:${pad(Math.floor(s % 60), 2)}`;
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+const removeArmed = new Map(); // job id -> timeout of the armed delete confirmation
+
 const ACTIONS = {
   queued: [["remove", "remove"]],
   running: [["cancel", "cancel"]],
   stopped: [["resume", "resume"], ["remove", "remove"]],
   failed: [["remove", "remove"]],
-  done: [["copy", "copy"], ["txt", "downloadTxt"], ["srt", "downloadSrt"], ["vtt", "downloadVtt"], ["remove", "remove"]],
 };
+
+const CARET = '<svg class="caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>';
+
+/** Delete is two-step: the first click arms it, the second (within 3 s) removes. */
+const removeBtnHTML = (job) =>
+  `<button class="btn small${removeArmed.has(job.id) ? " danger" : ""}" type="button" data-act="remove">${removeArmed.has(job.id) ? t("removeConfirm") : t("remove")}</button>`;
+
+/** Done jobs get the richer bar: copy, and a download dropdown. */
+const doneActionsHTML = (job) => `
+  <button class="btn small" type="button" data-act="copy">${t("copy")}</button>
+  <div class="dl">
+    <button class="btn small dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false"><span>${t("download")}</span>${CARET}</button>
+    <div class="dl-menu" hidden>
+      <button type="button" data-act="txt">${t("downloadTxt")}</button>
+      <button type="button" data-act="srt">${t("downloadSrt")}</button>
+      <button type="button" data-act="vtt">${t("downloadVtt")}</button>
+    </div>
+  </div>
+  ${removeBtnHTML(job)}`;
 
 function buildRow(job) {
   let row = rows.get(job.id);
@@ -589,9 +636,9 @@ function buildRow(job) {
         <span class="job-text"><span class="job-name"></span><span class="job-meta"></span></span>
         <span class="job-status"></span>
       </button>
+      <div class="job-progress" aria-hidden="true"><i></i></div>
       <p class="job-error" hidden></p>
-      <div class="job-actions"></div>
-      <div class="job-progress" aria-hidden="true"><i></i></div>`;
+      <div class="job-actions"></div>`;
     li.querySelector(".job-main").addEventListener("click", () => {
       followActive = false;
       select(job.id);
@@ -616,9 +663,13 @@ function buildRow(job) {
   row.name.title = job.name;
   row.err.hidden = !job.error;
   row.err.innerHTML = job.error ? `${icon("failed")}<span>${escapeHtml(job.error)}</span>` : "";
-  row.actions.innerHTML = ACTIONS[job.status]
-    .map(([a, k]) => `<button class="btn small${a === "resume" ? " primary" : ""}" type="button" data-act="${a}"${a === "cancel" && job.stopping ? ' aria-disabled="true"' : ""}>${a === "cancel" && job.stopping ? t("stopping") : t(k)}</button>`)
-    .join("");
+  row.actions.innerHTML = job.status === "done"
+    ? doneActionsHTML(job)
+    : ACTIONS[job.status]
+      .map(([a, k]) => a === "remove"
+        ? removeBtnHTML(job)
+        : `<button class="btn small${a === "resume" ? " primary" : ""}" type="button" data-act="${a}"${a === "cancel" && job.stopping ? ' aria-disabled="true"' : ""}>${a === "cancel" && job.stopping ? t("stopping") : t(k)}</button>`)
+      .join("");
   updateRow(job);
 }
 
@@ -799,6 +850,22 @@ function scheduleSave(job) {
 
 /* ---------- actions ---------- */
 
+let toastTimer;
+/** A small transient confirmation pill at the bottom of the screen. */
+function toast(msg) {
+  let el = document.querySelector(".toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    document.body.append(el);
+  }
+  el.textContent = msg;
+  requestAnimationFrame(() => el.classList.add("on"));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 1600);
+}
+
 function download(content, name, type) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([content], { type }));
@@ -811,6 +878,16 @@ const baseName = (job) => job.name.replace(/\.[^.]+$/, "") || "transcript";
 
 async function act(name, job) {
   if (name === "remove") {
+    if (!removeArmed.has(job.id)) {
+      removeArmed.set(job.id, setTimeout(() => {
+        removeArmed.delete(job.id);
+        if (rows.has(job.id)) buildRow(job);
+      }, 3000));
+      buildRow(job);
+      return;
+    }
+    clearTimeout(removeArmed.get(job.id));
+    removeArmed.delete(job.id);
     clearTimeout(savers.get(job.id));
     if (player.jobId === job.id) stopPlayback();
     if (job.status === "running") {
@@ -843,6 +920,7 @@ async function act(name, job) {
     pump();
   } else if (name === "copy") {
     await navigator.clipboard.writeText(job.text || wordsToText(job.words));
+    toast(t("copied"));
   } else if (name === "txt") {
     download(job.text || wordsToText(job.words), `${baseName(job)}.txt`, "text/plain;charset=utf-8");
   } else if (name === "srt") {
@@ -920,6 +998,48 @@ window.addEventListener("DOMContentLoaded", async () => {
       if (settings.resumeAfterEdit) player.idle = setTimeout(resumeAfterEdit, EDIT_IDLE);
     }
   });
+
+  /* full-page transcript: the panel covers the viewport so long text is easier to work on */
+  const setZoom = (on) => {
+    document.querySelector(".out-panel").classList.toggle("full", on);
+    document.documentElement.classList.toggle("lock", on);
+    updateZoomBtn();
+  };
+  updateZoomBtn();
+  $("zoomBtn").addEventListener("click", () => setZoom(!document.querySelector(".out-panel").classList.contains("full")));
+
+  /* download dropdowns: one delegated opener/closer covers the static menu and the job rows' */
+  const closeMenus = () => {
+    for (const menu of document.querySelectorAll(".dl-menu:not([hidden])")) {
+      menu.hidden = true;
+      menu.parentElement.querySelector(".dl-toggle")?.setAttribute("aria-expanded", "false");
+    }
+  };
+  document.addEventListener("click", (e) => {
+    const toggle = e.target.closest(".dl-toggle");
+    closeMenus();
+    if (!toggle) return;
+    toggle.parentElement.querySelector(".dl-menu").hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (document.querySelector(".dl-menu:not([hidden])")) return closeMenus(); // first Escape only closes menus
+    if (document.querySelector(".out-panel.full")) setZoom(false);
+  });
+
+  $("copyBtn").addEventListener("click", async () => {
+    const job = jobs.find((j) => j.id === selectedId);
+    if (!job) return;
+    await navigator.clipboard.writeText(job.text || wordsToText(job.words));
+    toast(t("copied"));
+  });
+  for (const [id, kind] of [["txtBtn", "txt"], ["srtBtn", "srt"], ["vttBtn", "vtt"]]) {
+    $(id).addEventListener("click", () => {
+      const job = jobs.find((j) => j.id === selectedId);
+      if (job) act(kind, job);
+    });
+  }
 
   $("playBtn").addEventListener("click", () => {
     const job = cur();

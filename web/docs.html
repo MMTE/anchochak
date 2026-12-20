@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>توضیحات — عنچوچک</title>
+  <meta name="description" content="توضیح کامل عنچوچک: تبدیل گفتار به متن داخل مرورگر، امکانات، چیزی که پشت صحنه اتفاق می‌افتد و راهنمای استفاده از نسخهٔ ویندوز.">
+  <meta name="theme-color" content="#f7f5f0">
+  <link rel="icon" href="assets/mascot.png">
+  <link rel="apple-touch-icon" href="assets/icon-512.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="sw-reg.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1><a class="home" href="./"><img src="assets/mascot.png" alt="" class="title-logo"><span>عنچوچک</span></a></h1>
+      <p class="tagline">تبدیل گفتار به متن</p>
+    </div>
+    <div class="topbar-end">
+      <nav class="menu">
+        <a href="docs.html" aria-current="page">توضیحات</a>
+        <a href="https://github.com/MMTE/anchochak" target="_blank" rel="noopener">گیت‌هاب</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="doc">
+
+      <h2>عنچوچک چیست؟</h2>
+      <p>عنچوچک یک ابزار <strong>تبدیل گفتار به متن</strong> است که کاملاً روی دستگاه خودتان کار می‌کند. فایل صوتی را می‌دهید — ویس تلگرام، mp3، wav، هر چه دارید — و متن را همین‌جا، داخل مرورگر، تحویل می‌گیرید. نه سروری در کار است، نه آپلودی، نه حساب کاربری. اگر اینترنت نداشته باشید هم (بعد از اولین بار) کار می‌کند.</p>
+
+      <h2>چه چیزهایی بلد است؟</h2>
+      <ul>
+        <li><strong>فرمت‌های مختلف:</strong> ogg / opus (ویس تلگرام)، mp3، m4a، wav، flac.</li>
+        <li><strong>چند فایل با هم:</strong> فایل‌ها را یکی‌یکی یا دسته‌ای روی صفحه رها کنید؛ در صف می‌ایستند و پشت‌سرهم تبدیل می‌شوند.</li>
+        <li><strong>متن زنده:</strong> همان‌طور که گفتار تشخیص داده می‌شود، متن همان‌جا نوشته می‌شود — واژه‌های نهایی مشکی و واژه‌های در حال تشخیص کم‌رنگ.</li>
+        <li><strong>توقف و ادامه:</strong> کار یک فایل را متوقف کنید و بعد از همان‌جا ادامه دهید؛ جلسه باز می‌ماند.</li>
+        <li><strong>صفی که نمی‌پرد:</strong> صفحه را رفرش کنید یا مرورگر را ببندید، صف فایل‌ها و متن‌های آماده سر جایشان هستند.</li>
+        <li><strong>خروجی متن و زیرنویس:</strong> برای هر فایل، متن ساده (txt) و زیرنویس با مُهر زمانی (srt و vtt) می‌گیرید.</li>
+        <li><strong>دوزبانه:</strong> مدل پیش‌فرض فارسی+انگلیسی است؛ متن فارسی که وسطش انگلیسی باشد را هم درست برمی‌دارد. رابط کاربری هم فارسی و انگلیسی دارد.</li>
+        <li><strong>نصب‌شدنی و آفلاین:</strong> صفحه را می‌توانید مثل یک اپ نصب کنید؛ بعد از اولین بازدید، بدون اینترنت هم باز و کار می‌کند.</li>
+      </ul>
+
+      <h2>پشت صحنه چه می‌گذرد؟</h2>
+      <p>عنچوچک صفحهٔ وبِ یک پروژهٔ بزرگ‌تر است که حول موتور تشخیص گفتارِ متن‌باز <a href="https://github.com/dkaraush/tinyasr"><strong>tinyasr</strong></a> ساخته شده — همان موتوری که در نسخه‌های خط فرمان و سرور همین پروژه هم استفاده می‌شود. برای مرورگر، این موتور به WebAssembly کامپایل شده و تمام پردازش روی CPU دستگاه شما انجام می‌شود:</p>
+      <ul>
+        <li><strong>مدل تشخیص گفتار:</strong> مدل دوزبانهٔ «en-fa» با کوانتیزهٔ INT4، حدود ۳۰ مگابایت. یک بار دانلود می‌شود و در حافظهٔ مرورگر (Cache Storage) می‌ماند؛ دیگر هرگز دانلود نمی‌شود.</li>
+        <li><strong>تشخیص گفتار و سکوت (VAD):</strong> مدل Silero تصمیم می‌گیرد کجای صدا گفتار است و کجا سکوت — تا متن، جمله‌بندی درستی بگیرد.</li>
+        <li><strong>نقطه‌گذاری و پاراگراف:</strong> مدل کوچک tinypar روی خروجی خام، نقطه و ویرگول می‌گذارد و متن را به پاراگراف می‌شکند.</li>
+        <li><strong>رشتهٔ جدا:</strong> همهٔ پردازش سنگین در یک Web Worker انجام می‌شود، جدا از رشتهٔ اصلی مرورگر؛ صفحه در حین کار روان می‌ماند.</li>
+        <li><strong>صف مانا:</strong> صف فایل‌ها و متن‌های آماده در IndexedDB مرورگر ذخیره می‌شود.</li>
+        <li><strong>Service Worker:</strong> کل صفحه و فایل‌هایش را کش می‌کند؛ بازدید بعدی بدون اینترنت است و مرورگر اجازهٔ «نصب» صفحه را می‌دهد.</li>
+      </ul>
+      <p class="note">حریم خصوصی: فایل صوتی شما هیچ‌وقت از این صفحه بیرون نمی‌رود. هیچ درخواستی به هیچ سروری فرستاده نمی‌شود — بعد از دانلود اولیهٔ مدل، حتی یک بایت هم جابه‌جا نیست. کد پروژه هم متن‌باز است (GPL-3.0) و می‌توانید خودتان این ادعا را در کد ببینید.</p>
+
+      <h2>استفاده از نسخهٔ ویندوز</h2>
+      <p>همان موتور به‌صورت برنامهٔ خط فرمان برای ویندوز هم عرضه شده — برای وقتی که می‌خواهید مثلاً کل آرشیو ویس‌های تلگرام را یک‌جا متن کنید یا تبدیل را داخل کار خودتان بگنجانید.</p>
+      <h3>۱) دانلود و باز کردن</h3>
+      <p>از صفحهٔ Releases گیت‌هاب، فایل ویندوز را بگیرید و باز کنید:</p>
+      <pre><code>irm https://github.com/MMTE/anchochak/releases/latest/download/anchoochak-windows-amd64.zip -OutFile anchoochak.zip
+Expand-Archive anchoochak.zip</code></pre>
+      <p class="note">فایل امضای دیجیتال ندارد؛ اگر SmartScreen هشدار داد، روی «More info» و بعد «Run anyway» بزنید.</p>
+      <h3>۲) نصب ffmpeg</h3>
+      <p>برای خواندن فرمت‌های فشرده مثل ogg و mp3، ffmpeg لازم است (بدون آن فقط wav تک‌کانالهٔ ۱۶کیلوهرتزی):</p>
+      <pre><code>winget install Gyan.FFmpeg</code></pre>
+      <h3>۳) تبدیل</h3>
+      <p>در پاورشل، داخل پوشه‌ای که باز کرده‌اید:</p>
+      <pre><code>cd anchoochak
+.\anchoochak.exe voice.ogg</code></pre>
+      <p>متن روی صفحه چاپ می‌شود. بار اول، مدل (~۳۷ مگابایت) یک بار دانلود و کش می‌شود؛ بعد از آن همه‌چیز آفلاین است.</p>
+      <ul>
+        <li><code>.\anchoochak.exe voice.ogg --model fa</code> — فقط فارسی</li>
+        <li><code>.\anchoochak.exe voice.ogg --json</code> — واژه‌ها با مُهر زمانی و زبان تشخیصی</li>
+        <li>تبدیل دسته‌ای کل ویس‌های یک پوشه:
+          <pre><code>foreach ($f in Get-ChildItem *.ogg) { .\anchoochak.exe $f.FullName &gt; "$($f.FullName).txt" }</code></pre>
+        </li>
+      </ul>
+      <h3>۴) سرور سازگار با OpenAI (اختیاری)</h3>
+      <p>در همان بسته، <code>anchoochak-server.exe</code> هست: یک سرور محلی با API سازگار با OpenAI که هر اپ یا اسکریپتی را با عوض‌کردن آدرس سرور می‌تواند به آن وصل کند:</p>
+      <pre><code>.\anchoochak-server.exe --port 8080 --token my-secret</code></pre>
+      <p>سپس در هر کلاینت OpenAI، آدرس پایه را بدهید: <code>http://127.0.0.1:8080/v1</code>. سرور به‌طور پیش‌فرض فقط روی همان سیستم گوش می‌دهد؛ اگر می‌خواهید از شبکهٔ محلّی در دسترس باشد <code>--host 0.0.0.0</code> بدهید و حتماً توکن بگذارید.</p>
+      <p>راهنمای کامل CLI و سرور: <a href="https://github.com/MMTE/anchochak/tree/main/docs">پوشهٔ docs در گیت‌هاب</a>.</p>
+
+    </article>
+  </main>
+
+  <footer class="site-foot">
+    <p>عنچوچک · <a href="https://github.com/MMTE/anchochak" target="_blank" rel="noopener">گیت‌هاب</a> · <a href="https://github.com/MMTE/anchochak/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a></p>
+  </footer>
+</body>
+</html>

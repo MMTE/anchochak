@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>عنچوچک — تبدیل گفتار به متن در مرورگر</title>
+  <title>عنچوچک — تبدیل گفتار به متن، آفلاین و در مرورگر</title>
   <meta name="description" content="تبدیل گفتار به متن کاملاً داخل مرورگر: فایل صوتی (ویس تلگرام، mp3، wav…) را بدهید، متن و زیرنویس SRT بگیرید. بدون سرور، بدون آپلود، بدون اینترنت.">
   <meta name="theme-color" content="#f7f5f0">
   <link rel="icon" href="assets/mascot.png">
@@ -16,13 +16,20 @@
 </head>
 <body>
   <header class="topbar">
-    <h1><img src="assets/mascot.png" alt="" class="title-logo"><span id="title">عنچوچک</span></h1>
-    <button id="langToggle" class="lang-toggle" type="button">English</button>
+    <div class="brand">
+      <h1><img src="assets/mascot.png" alt="" class="title-logo"><span id="title">عنچوچک</span></h1>
+      <p class="tagline" data-i18n="lede"></p>
+    </div>
+    <div class="topbar-end">
+      <nav class="menu">
+        <a href="docs.html" data-i18n="navAbout"></a>
+        <a href="https://github.com/MMTE/anchochak" target="_blank" rel="noopener" data-i18n="navGithub"></a>
+      </nav>
+      <button id="langToggle" class="lang-toggle" type="button">English</button>
+    </div>
   </header>
 
   <main>
-    <p class="tagline" data-i18n="lede"></p>
-
     <section id="drop" class="drop" aria-labelledby="dropHint">
       <p id="dropHint" data-i18n="drop"></p>
       <button id="chooseBtn" class="btn primary" type="button" data-i18n="choose"></button>
@@ -50,6 +57,7 @@
           <h2 id="transcriptTitle" data-i18n="transcriptTitle"></h2>
           <span id="live" class="live" hidden><img src="assets/mascot.png" alt="" width="20" height="22">​<span data-i18n="writing"></span></span>
           <span id="outMeta" class="count"></span>
+          <button id="zoomBtn" class="btn small icon" type="button" aria-pressed="false"></button>
         </div>
         <div class="out-body">
           <div class="out-progress" id="runBar" hidden><i id="runFill"></i></div>
@@ -59,10 +67,16 @@
         <div id="outActions" class="actions" hidden>
           <button id="playBtn" class="btn primary" type="button"></button>
           <button id="editBtn" class="btn" type="button"></button>
+          <span class="grow" aria-hidden="true"></span>
           <button id="copyBtn" class="btn" type="button" data-i18n="copy"></button>
-          <button id="txtBtn" class="btn" type="button" data-i18n="downloadTxt"></button>
-          <button id="srtBtn" class="btn" type="button" data-i18n="downloadSrt"></button>
-          <button id="vttBtn" class="btn" type="button" data-i18n="downloadVtt"></button>
+          <div class="dl">
+            <button class="btn dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false"><span data-i18n="download"></span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+            <div class="dl-menu" hidden>
+              <button id="txtBtn" type="button" data-i18n="downloadTxt"></button>
+              <button id="srtBtn" type="button" data-i18n="downloadSrt"></button>
+              <button id="vttBtn" type="button" data-i18n="downloadVtt"></button>
+            </div>
+          </div>
         </div>
         <div id="playSettings" class="play-settings" hidden>
           <label><input type="checkbox" id="pauseOnEdit"><span data-i18n="pauseOnEdit"></span></label>
