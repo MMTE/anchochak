@@ -1,0 +1,68 @@
+/* anchoochak web — design tokens. GPL-3.0-or-later.
+ * Theme: Coral (Hallmark catalog) — warm paper, warm-grey neutrals, one coral accent taken from the mascot.
+ * Every colour, font, size, space and duration used by style.css is named here.
+ * Hallmark · macrostructure: Split Studio · tone: soft-minimal · anchor hue: coral 32 */
+:root {
+  color-scheme: light;
+
+  /* paper + ink: warm greys tinted toward the accent */
+  --color-paper:     oklch(97.5% 0.008 85);
+  --color-paper-2:   oklch(95% 0.012 85);
+  --color-surface:   oklch(99.2% 0.004 90);
+  --color-rule:      oklch(86% 0.016 80);
+  --color-rule-2:    oklch(63% 0.024 72);
+  --color-muted:     oklch(50% 0.02 60);
+  --color-ink-2:     oklch(38% 0.022 55);
+  --color-ink:       oklch(24% 0.022 55);
+
+  /* the one accent: the mascot's nose */
+  --color-accent:      oklch(66% 0.165 32);
+  --color-accent-ink:  oklch(54% 0.17 30);
+  --color-accent-soft: oklch(94% 0.03 50);
+  --color-on-accent:   var(--color-surface);
+
+  /* state — never shown by colour alone; each also has a word or an icon */
+  --color-success:     oklch(55% 0.12 150);
+  --color-success-ink: oklch(48% 0.12 150);
+  --color-error:       oklch(50% 0.19 20);
+  --color-error-soft:  oklch(95% 0.02 20);
+  --color-focus:       var(--color-accent-ink);
+
+  --font-body: "Sahel", "IBM Plex Sans", "Segoe UI", Tahoma, system-ui, sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.5625rem;
+  --leading-tight: 1.25;
+  --leading-body: 1.75;
+
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  --rule-1: 1px;
+  --rule-2: 1.5px;
+
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+
+  --shadow-panel: 0 1px 2px oklch(24% 0.022 55 / 0.04), 0 8px 24px -16px oklch(24% 0.022 55 / 0.18);
+}
+
+/* English pages lead with the English face; Persian words inside them still get Sahel. */
+:root[dir="ltr"] {
+  --font-body: "IBM Plex Sans", "Sahel", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

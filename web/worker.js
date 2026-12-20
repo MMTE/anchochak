@@ -1,20 +1,18 @@
 /*
- * anchochak web — recognition worker (owns the tinyasr wasm instance).
- * Part of anchochak — GPL-3.0-or-later.
+ * anchoochak web — recognition worker (owns the tinyasr wasm instance).
+ * Part of anchoochak — GPL-3.0-or-later.
  *
  * Single-thread wasm build: instantiated with just the `now` clock import.
- * Commands: load (wasm+models), run (whole file as Float32 @16k), abort.
- * Reports: ready, progress (audio seconds), events (commits/replaces/language),
- * done (words + language), error.
+ * Files go through tinyasr's file API: the full-context pass, piece by piece, so every
+ * word the page receives is final and can be kept as a checkpoint.
+ *
+ * Commands: load (wasm + models) · run (id, samples Float32 @16 kHz mono, fromSample) · abort
+ * Reports: ready · piece (final words + progress 0..1) · done · error
  */
 
 const OUT = (m) => self.postMessage(m);
-
-/** C API subset the file-transcription flow touches. */
-const API = {
-  memory: undefined,
-  tinyasr_load: undefined,
-};
+const RATE = 16000;
+const tick = () => new Promise((r) => setTimeout(r, 0));
 
 let x = null; // wasm exports
 let models = 0;
@@ -68,84 +66,68 @@ async function load(cmd) {
   OUT({ type: "ready", languages: langs });
 }
 
-/** One push/finish JSON reply → raw event objects (tolerant). */
-function eventsOf(json) {
+const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+
+/** One JSON reply → [{text, start, end}] with times shifted back onto the whole recording. */
+function wordsOf(json, offset) {
+  let a;
   try {
-    const a = JSON.parse(json);
-    return Array.isArray(a) ? a : [];
+    a = JSON.parse(json);
   } catch {
     return [];
   }
+  if (!Array.isArray(a)) return [];
+  return a.flatMap((w) =>
+    w && typeof w.text === "string" ? [{ text: w.text, start: num(w.start) + offset, end: num(w.end) + offset }] : [],
+  );
 }
 
-function run(cmd) {
+async function run(cmd) {
   aborted = false;
-  const pcm = cmd.samples; // Float32Array @16k mono, transferred
-  const langs = put(new TextEncoder().encode(""));
-  const session = x.tinyasr_session_new(models, langs[0], 0, x.tinyasr_clock(), 0, 0);
-  x.tinyasr_dealloc(langs[0], langs[1]);
-  if (!session) throw new Error("tinyasr_session_new failed");
+  const from = cmd.fromSample | 0;
+  const n = cmd.samples.byteLength / 4 - from;
+  if (n <= 0) {
+    OUT({ type: "done", id: cmd.id, words: [], language: "", seconds: from / RATE, aborted: false });
+    return;
+  }
 
-  const words = [];
-  let language = "";
-  const STEP = 16000; // 1 s per push
+  const ptr = x.tinyasr_alloc(n * 4);
+  new Float32Array(x.memory.buffer, ptr, n).set(new Float32Array(cmd.samples, from * 4));
+  cmd.samples = null; // tinyasr copies the audio; the transferred buffer can go
+  const langs = x.tinyasr_alloc(1);
+  new Uint8Array(x.memory.buffer, langs, 1)[0] = 0; // "" = every language the model knows
+  let file = 0;
   try {
-    const n = pcm.length;
-    for (let off = 0; off < n; off += STEP) {
+    file = x.tinyasr_file_new(models, ptr, n, langs, 0);
+    x.tinyasr_dealloc(langs, 1); // the language list is copied; the audio stays alive until file_free
+    if (!file) throw new Error("tinyasr_file_new failed");
+
+    const offset = from / RATE;
+    let lastEnd = offset;
+    for (;;) {
       if (aborted) break;
-      const len = Math.min(STEP, n - off);
-      const p = x.tinyasr_alloc(len * 4);
-      new Float32Array(x.memory.buffer, p, len).set(pcm.subarray(off, off + len));
-      let reply;
-      try {
-        reply = cstr(x.tinyasr_session_push(session, p, len));
-      } finally {
-        x.tinyasr_dealloc(p, len * 4);
-      }
-      for (const ev of eventsOf(reply)) {
-        if (ev.type === "commit" || ev.type === "replace") pushWords(words, ev);
-        else if (ev.type === "language" && typeof ev.lang === "string") language = ev.lang;
-      }
-      if ((off / STEP) % 5 === 0) {
-        OUT({ type: "progress", seconds: (off + len) / 16000, total: n / 16000, words: words.length });
-      }
+      const p = x.tinyasr_file_next(file);
+      if (p === 0) break;
+      const words = wordsOf(cstr(p), offset);
+      if (words.length) lastEnd = words[words.length - 1].end;
+      OUT({ type: "piece", id: cmd.id, words, seconds: lastEnd, progress: x.tinyasr_file_progress(file) });
+      await tick();
     }
-    if (!aborted) {
-      const fin = cstr(x.tinyasr_session_finish(session));
-      for (const ev of eventsOf(fin)) {
-        if (ev.type === "commit" || ev.type === "replace") pushWords(words, ev);
-      }
-      language = cstr(x.tinyasr_session_lang(session)) || language;
-    }
+    const language = aborted ? "" : cstr(x.tinyasr_file_lang(file));
+    OUT({ type: "done", id: cmd.id, language, seconds: lastEnd, aborted });
   } finally {
-    x.tinyasr_session_free(session);
+    if (file) x.tinyasr_file_free(file);
+    x.tinyasr_dealloc(ptr, n * 4);
   }
-  OUT({ type: "done", words: aborted ? null : words, language, seconds: n_or(pcm.length, 16000) });
 }
-
-const n_or = (a, b) => a / b;
-
-function pushWords(words, ev) {
-  if (!Array.isArray(ev.words)) return;
-  const mapped = [];
-  for (const w of ev.words) {
-    if (w && typeof w.text === "string") {
-      mapped.push({ text: w.text, start: num(w.start), end: num(w.end) });
-    }
-  }
-  if (ev.type === "replace") words.length = 0; // paragraph model rewrote the session
-  words.push(...mapped);
-}
-
-const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
 self.onmessage = async (ev) => {
   const cmd = ev.data;
   try {
     if (cmd.type === "load") await load(cmd);
-    else if (cmd.type === "run") run(cmd);
+    else if (cmd.type === "run") await run(cmd);
     else if (cmd.type === "abort") aborted = true;
   } catch (err) {
-    OUT({ type: "error", message: err instanceof Error ? err.message : String(err) });
+    OUT({ type: "error", id: cmd.id, message: err instanceof Error ? err.message : String(err) });
   }
 };

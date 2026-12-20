@@ -115,7 +115,7 @@ while let Some(words) = t.next() { /* final word pieces */ }
 
 The [kit crate](kit/crates/kit/src/transcribe.rs) is a complete example: audio decode, model download/cache, transcription. A C API ships upstream (`tinyasr.h`). And for fully client-side use, tinyasr compiles to WebAssembly — see below.
 
-**In the browser:** [mmte.github.io/anchochak](https://mmte.github.io/anchochak/) — a Farsi-first page that transcribes uploaded audio entirely client-side (nothing is uploaded anywhere): drop a file, get text, SRT and VTT. The page and its vendored engine files live in [`web/`](web/).
+**In the browser:** [mmte.github.io/anchochak](https://mmte.github.io/anchochak/) — a Farsi-first page that transcribes audio entirely client-side (nothing is uploaded anywhere). Drop several files at once: they queue up, text is written live as speech is recognised, and you get TXT, SRT and VTT per file. Stop a job and resume it from where it paused; reload the page and the queue is still there. The engine and model (~33 MB, once) are cached, and after the first visit the page works with no network at all — installable as an app. The page and its vendored engine files live in [`web/`](web/).
 
 ## What is tinyasr?
 

@@ -16,4 +16,5 @@ License: GPL-3.0-or-later, including the model files. Serving these files is
 distribution under the GPL; keep this notice.
 
 - `mascot.png` — project mascot (AI-generated, in-repo).
-- `fonts/Vazirmatn-Variable.woff2` + `fonts/OFL.txt` — from https://github.com/rastikerdar/vazirmatn (SIL OFL 1.1).
+- `fonts/Sahel-VF.woff2` + `fonts/OFL.txt` — Sahel variable font v3.4.0 by Saber Rastikerdar, from https://github.com/rastikerdar/sahel-font (SIL OFL 1.1). Used for Persian.
+- `fonts/IBMPlexSans-Variable.woff2` + `fonts/OFL-IBM-Plex.txt` — IBM Plex Sans variable (Latin 1 split, roman) by IBM, from https://github.com/IBM/plex (SIL OFL 1.1). Used for English.

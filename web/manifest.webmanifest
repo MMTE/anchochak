@@ -1,0 +1,15 @@
+{
+  "name": "عنچوچک — Anchoochak",
+  "short_name": "عنچوچک",
+  "description": "Speech to text, entirely inside your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "auto",
+  "lang": "fa",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "icons": [
+    { "src": "assets/mascot.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,69 +1,90 @@
-<!-- anchochak web — offline in-browser transcription. GPL-3.0-or-later. -->
+<!-- anchoochak web — offline in-browser transcription. GPL-3.0-or-later. -->
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>عنچوچک — تبدیل گفتار به متن در مرورگر</title>
-  <meta name="description" content="تبدیل گفتار به متن کاملاً داخل مرورگر: فایل صوتی (ویس تلگرام، mp3، wav…) را بدهید، متن و زیرنویس SRT بگیرید. بدون سرور، بدون آپلود.">
+  <meta name="description" content="تبدیل گفتار به متن کاملاً داخل مرورگر: فایل صوتی (ویس تلگرام، mp3، wav…) را بدهید، متن و زیرنویس SRT بگیرید. بدون سرور، بدون آپلود، بدون اینترنت.">
+  <meta name="theme-color" content="#f7f5f0">
   <link rel="icon" href="assets/mascot.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="sw-reg.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <h1 id="title">عنچوچک</h1>
+    <h1><img src="assets/mascot.png" alt="" class="title-logo"><span id="title">عنچوچک</span></h1>
     <button id="langToggle" class="lang-toggle" type="button">English</button>
   </header>
 
   <main>
-    <header>
-      <img src="assets/mascot.png" alt="" width="72" height="79">
-      <p class="tagline" data-i18n="tagline"></p>
-      <p class="privacy" data-i18n="privacy"></p>
-    </header>
+    <p class="tagline" data-i18n="lede"></p>
 
-    <section id="drop" class="drop">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
-      </svg>
+    <section id="drop" class="drop" aria-labelledby="dropHint">
       <p id="dropHint" data-i18n="drop"></p>
-      <p class="or"><span data-i18n="or"></span></p>
       <button id="chooseBtn" class="btn primary" type="button" data-i18n="choose"></button>
-      <input id="fileInput" type="file" accept="audio/*,.ogg,.opus,.m4a,.flac" hidden>
+      <input id="fileInput" type="file" accept="audio/*,.ogg,.opus,.m4a,.flac" multiple hidden>
       <p class="formats" data-i18n="formats"></p>
     </section>
 
     <section id="modelStatus" class="model-status" aria-live="polite">
       <span class="badge" id="modelBadge"><span class="dot" id="modelDot"></span><span id="modelBadgeText"></span></span>
       <button id="modelBtn" class="btn small" type="button" hidden></button>
-      <div class="bar thin" id="modelBarWrap" hidden><div id="modelBar"></div></div>
     </section>
 
-    <section id="progressWrap" hidden>
-      <p id="status" role="status"></p>
-      <div class="bar"><div id="progressBar"></div></div>
-    </section>
+    <div class="workbench">
+      <section class="panel queue-panel" aria-labelledby="queueTitle">
+        <div class="panel-head">
+          <h2 id="queueTitle" data-i18n="queueTitle"></h2>
+          <span id="queueCount" class="count"></span>
+        </div>
+        <ul id="queue" class="queue"></ul>
+        <p id="queueEmpty" class="queue-empty" data-i18n="emptyQueue"></p>
+      </section>
 
-    <p id="error" class="error" hidden></p>
+      <section class="panel out-panel" aria-labelledby="transcriptTitle">
+        <div class="panel-head">
+          <h2 id="transcriptTitle" data-i18n="transcriptTitle"></h2>
+          <span id="live" class="live" hidden><img src="assets/mascot.png" alt="" width="20" height="22">​<span data-i18n="writing"></span></span>
+          <span id="outMeta" class="count"></span>
+        </div>
+        <div class="out-body">
+          <div class="out-progress" id="runBar" hidden><i id="runFill"></i></div>
+          <p id="outEmpty" class="out-empty"><span data-i18n="emptyTitle"></span><span data-i18n="emptyBody"></span></p>
+          <div id="wordView" class="word-view" dir="auto" contenteditable="false" spellcheck="false" role="textbox" aria-multiline="true" hidden></div>
+        </div>
+        <div id="outActions" class="actions" hidden>
+          <button id="playBtn" class="btn primary" type="button"></button>
+          <button id="editBtn" class="btn" type="button"></button>
+          <button id="copyBtn" class="btn" type="button" data-i18n="copy"></button>
+          <button id="txtBtn" class="btn" type="button" data-i18n="downloadTxt"></button>
+          <button id="srtBtn" class="btn" type="button" data-i18n="downloadSrt"></button>
+          <button id="vttBtn" class="btn" type="button" data-i18n="downloadVtt"></button>
+        </div>
+        <div id="playSettings" class="play-settings" hidden>
+          <label><input type="checkbox" id="pauseOnEdit"><span data-i18n="pauseOnEdit"></span></label>
+          <label><input type="checkbox" id="resumeAfterEdit"><span data-i18n="resumeAfterEdit"></span></label>
+          <label><input type="checkbox" id="jumpBackChk"><span data-i18n="jumpBack"></span>
+            <input type="number" id="jumpBackSecs" min="0" max="60" step="1"> <span data-i18n="secs"></span></label>
+        </div>
+      </section>
+    </div>
 
-    <section id="result" hidden>
-      <h2 data-i18n="result"></h2>
-      <p id="meta" class="meta"></p>
-      <textarea id="transcript" spellcheck="false" dir="auto"></textarea>
-      <div class="actions">
-        <button id="copyBtn" class="btn" type="button" data-i18n="copy"></button>
-        <button id="txtBtn" class="btn" type="button" data-i18n="downloadTxt"></button>
-        <button id="srtBtn" class="btn primary" type="button" data-i18n="downloadSrt"></button>
-        <button id="vttBtn" class="btn" type="button" data-i18n="downloadVtt"></button>
-        <button id="newBtn" class="btn ghost" type="button" data-i18n="newFile"></button>
-      </div>
-    </section>
-
-    <footer>
-      <p class="footnote"><span data-i18n="footer"></span> · <a href="https://github.com/MMTE/anchochak" target="_blank" rel="noopener">GitHub</a></p>
-    </footer>
+    <p id="error" class="error" role="alert" hidden></p>
   </main>
 
-  <script src="app.js"></script>
+  <footer class="site-foot">
+    <p class="privacy" data-i18n="privacy"></p>
+    <p class="footnote">
+      <span class="foot-model" id="footModel"><span class="dot"></span><span id="footModelText"></span></span>
+      <button id="redlBtn" class="foot-redl" type="button" data-i18n="modelRedownload" hidden></button>
+      <span class="sep" aria-hidden="true">·</span>
+      <span data-i18n-html="credits"></span>
+    </p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
