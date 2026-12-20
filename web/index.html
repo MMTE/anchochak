@@ -10,12 +10,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <button id="langToggle" class="lang-toggle" type="button">English</button>
+  <header class="topbar">
+    <h1 id="title">عنچوچک</h1>
+    <button id="langToggle" class="lang-toggle" type="button">English</button>
+  </header>
 
   <main>
     <header>
       <img src="assets/mascot.png" alt="" width="72" height="79">
-      <h1>عنچوچک <span class="latin">anchoochak</span></h1>
       <p class="tagline" data-i18n="tagline"></p>
       <p class="privacy" data-i18n="privacy"></p>
     </header>
@@ -29,6 +31,12 @@
       <button id="chooseBtn" class="btn primary" type="button" data-i18n="choose"></button>
       <input id="fileInput" type="file" accept="audio/*,.ogg,.opus,.m4a,.flac" hidden>
       <p class="formats" data-i18n="formats"></p>
+    </section>
+
+    <section id="modelStatus" class="model-status" aria-live="polite">
+      <span class="badge" id="modelBadge"><span class="dot" id="modelDot"></span><span id="modelBadgeText"></span></span>
+      <button id="modelBtn" class="btn small" type="button" hidden></button>
+      <div class="bar thin" id="modelBarWrap" hidden><div id="modelBar"></div></div>
     </section>
 
     <section id="progressWrap" hidden>

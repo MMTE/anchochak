@@ -34,6 +34,12 @@ const STRINGS = {
     duration: "مدت",
     errorDecode: "این فایل در مرورگر شما قابل خواندن نیست. اگر ویس تلگرام (ogg) است، با کروم یا فایرفاکس امتحان کنید.",
     error: "خطا",
+    modelOk: "مدل دانلود شده است",
+    modelMissing: "مدل دانلود نشده است",
+    modelDownloading: "در حال دانلود مدل…",
+    modelError: "دانلود مدل ناموفق بود",
+    modelDownload: "دانلود مدل",
+    modelRetry: "تلاش دوباره",
     footer: "عنچوچک روی موتور متن‌باز tinyasr کار می‌کند · GPL-3.0",
   },
   en: {
@@ -59,6 +65,12 @@ const STRINGS = {
     duration: "Duration",
     errorDecode: "This file can’t be decoded by your browser. For Telegram voice notes (ogg), try Chrome or Firefox.",
     error: "Error",
+    modelOk: "Model downloaded",
+    modelMissing: "Model not downloaded",
+    modelDownloading: "Downloading model…",
+    modelError: "Model download failed",
+    modelDownload: "Download model",
+    modelRetry: "Retry",
     footer: "anchoochak runs on the open-source tinyasr engine · GPL-3.0",
   },
 };
@@ -74,6 +86,8 @@ function applyLang() {
   document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
   for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   $("langToggle").textContent = lang === "fa" ? "English" : "فارسی";
+  $("title").textContent = lang === "fa" ? "عنچوچک" : "Anchoochak";
+  renderModelBadge();
   $("dropHint").textContent = t("drop");
 }
 
@@ -217,6 +231,51 @@ function toVTT(words) {
   );
 }
 
+/* ---------- model status badge ---------- */
+
+let modelState = { state: "missing", pct: 0 };
+
+function renderModelBadge() {
+  const badge = $("modelBadge");
+  badge.className = `badge ${modelState.state}`;
+  const pct = modelState.pct ? ` · ${modelState.pct}%` : "";
+  $("modelBadgeText").textContent =
+    modelState.state === "ok" ? t("modelOk")
+    : modelState.state === "downloading" ? t("modelDownloading") + pct
+    : modelState.state === "error" ? t("modelError")
+    : t("modelMissing");
+  $("modelBtn").hidden = !(modelState.state === "missing" || modelState.state === "error");
+  $("modelBtn").textContent = modelState.state === "error" ? t("modelRetry") : t("modelDownload");
+  $("modelBarWrap").hidden = modelState.state !== "downloading";
+  $("modelBar").style.width = modelState.pct ? `${modelState.pct}%` : "100%";
+  $("modelBar").classList.toggle("indeterminate", modelState.state === "downloading" && !modelState.pct);
+}
+
+const setModelState = (state, pct = 0) => {
+  modelState = { state, pct };
+  renderModelBadge();
+};
+
+async function checkModelCached() {
+  const cache = await caches.open("anchoochak-web");
+  const urls = [`${ASSETS}/en-fa.tzf.gz`, `${ASSETS}/silero_vad.onnx.gz`, `${ASSETS}/tinypar.tpar.gz`];
+  const have = await Promise.all(urls.map((u) => cache.match(u)));
+  const wasm = (await cache.match(`${ASSETS}/tinyasr-relaxed.wasm`)) || (await cache.match(`${ASSETS}/tinyasr.wasm`));
+  setModelState(have.every(Boolean) && wasm ? "ok" : "missing");
+}
+
+async function downloadModel() {
+  setModelState("downloading");
+  try {
+    await loadModel((l, tot) => {
+      if (tot) setModelState("downloading", Math.round((l / tot) * 100));
+    });
+    setModelState("ok");
+  } catch {
+    setModelState("error");
+  }
+}
+
 /* ---------- orchestration ---------- */
 
 const worker = new Worker("worker.js");
@@ -237,7 +296,10 @@ function loadModel(onProgress) {
         fetchAsset(`${ASSETS}/tinypar.tpar.gz`),
       ]);
       worker.postMessage({ type: "load", wasm, asr, vad, para }, [wasm, asr, vad, para]);
-    })();
+    })().catch((e) => {
+      modelPromise = null; // a failed download must not poison every later attempt
+      throw e;
+    });
   }
   return modelPromise;
 }
@@ -269,8 +331,12 @@ async function handleFile(file) {
   bar(0, true);
   try {
     await loadModel((l, tot, which) => {
-      if (which === "asr" && tot) bar(Math.round((l / tot) * 100), false, t("preparing"));
+      if (which === "asr" && tot) {
+        bar(Math.round((l / tot) * 100), false, t("preparing"));
+        setModelState("downloading", Math.round((l / tot) * 100));
+      }
     });
+    setModelState("ok");
     // wait for worker ready
     await waitFor(() => workerReady);
     const audio = await decodeFile(file);
@@ -343,6 +409,8 @@ function download(content, name, type) {
 
 window.addEventListener("DOMContentLoaded", () => {
   applyLang();
+  $("modelBtn").addEventListener("click", downloadModel);
+  checkModelCached().catch(() => setModelState("missing"));
   $("langToggle").addEventListener("click", () => {
     lang = lang === "fa" ? "en" : "fa";
     localStorage.setItem("anchoochak-lang", lang);
